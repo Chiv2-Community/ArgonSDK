@@ -49,23 +49,26 @@ V2 is soft-ref only, ships inside the mod's pak, and stays trivially parseable.
 | Field | Type | Purpose |
 |-------|------|---------|
 | `FormatVersion` | int | Marker schema version; additive changes only, bumped on a semantic break. |
-| `ModId` | string | Canonical id — equals the `mod.json` name and the pak stem. |
+| `ModId` | string | Canonical id and pak stem. Usually the `mod.json` name; falls back to the folder name when that name is not pak-safe. |
 | `ModVersion` | string | Mod version, stamped from `mod.json` at cook time. |
 | `ModActorClasses` | soft class path[] | Mod actor classes to register/spawn; each supplies the mod's name/author/version from its class default object. |
-| `ExtraAssets` | soft object path[] | Non-class content to register (data assets, etc.). |
 | `BundledMarkers` | soft object path[] | Other V2 markers shipped in the **same** pak (cross-directory, path-preserving) — lets one pak carry a collection of mods. |
-| `ExcludedPaths` | string[] | Relative path prefixes to skip when cooking/packing and when auto-detecting nested content. |
-| `Icon` | soft Texture2D | Mod icon for the loader UI. |
-| `ListTags` | string[] | Free-form tags for filtering/listing. |
+| `ExcludedPaths` | string[] | Paths to skip when cooking/packing and when auto-detecting nested content: a path prefix (`Old/`), or a `*` / `?` wildcard pattern (`*_bak`). |
+| `Icon` | soft Texture2D | Mod icon, stored for a future loader UI (see below; not read yet). |
+| `ListTags` | string[] | Free-form tags, stored for future filtering/listing (see below; not read yet). |
 | `OwnPak` | bool | Pack this marker's content into its own dependency pak instead of merging into the root pak. |
 | `ApplyVersionToBundled` | bool | Push this marker's version onto bundled markers and their actors at cook time. |
 
 **How the loader uses it:** it registers the `DA_ModMarker_V2` class into the
 Asset Registry, finds every instance, and reads `ModId`, `ModVersion`,
-`FormatVersion`, `Icon`, `ListTags`, `ModActorClasses` and `BundledMarkers` **by
-property name**. Each `ModActorClasses` entry is loaded for its class default
-object, which carries the user-facing mod metadata. A mod listed by both a V1 and
-a V2 marker yields a single entry, taken from V2.
+`FormatVersion`, `ModActorClasses` and `BundledMarkers` **by property name**. Each
+`ModActorClasses` entry is loaded for its class default object, which carries the
+user-facing mod metadata. A mod listed by both a V1 and a V2 marker yields a single
+entry, taken from V2.
+
+`Icon` and `ListTags` are already part of the marker, so you can set them now, but
+the loader does not read them yet: they are reserved for a future in-game mod-loader
+UI (icon display and tag filtering). Setting them is harmless and forward-compatible.
 
 > V1 `DA_ModMarker` is still recognised for backwards compatibility. New mods
 > should ship V2; existing V1 markers keep working.
